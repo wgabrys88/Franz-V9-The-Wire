@@ -1,0 +1,318 @@
+{
+  "id": "tpl-screen-loop",
+  "name": "Screen Control Loop",
+  "chips": {
+    "mem_read": {
+      "id": "mem_read",
+      "chip_type": "memory",
+      "label": "Task",
+      "x": 40,
+      "y": 200,
+      "config": {
+        "file": "narrative.txt",
+        "mode": "read"
+      },
+      "ports": {
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "mem_read",
+          "direction": "out",
+          "port_type": "text",
+          "label": "memory"
+        }
+      },
+      "state": {}
+    },
+    "cap1": {
+      "id": "cap1",
+      "chip_type": "capture",
+      "label": "Screen",
+      "x": 40,
+      "y": 400,
+      "config": {
+        "region": "",
+        "capture_scale": 1
+      },
+      "ports": {
+        "img_out": {
+          "id": "img_out",
+          "chip_id": "cap1",
+          "direction": "out",
+          "port_type": "image",
+          "label": "screenshot"
+        }
+      },
+      "state": {}
+    },
+    "agent": {
+      "id": "agent",
+      "chip_type": "model",
+      "label": "Agent",
+      "x": 300,
+      "y": 300,
+      "config": {
+        "system_prompt": "You control a computer. You see a screenshot and your memory.\n\nCOORDINATES: 0-999 normalized. (0,0)=top-left, (999,999)=bottom-right.\n\nACTIONS (output exactly ONE line):\nclick X Y\ntype TEXT\nnoop\n\nCRITICAL RULES:\n1. Read your [memory] first. Follow the NEXT instruction.\n2. If NEXT says type, output: type TEXT (do NOT click)\n3. If NEXT says click, output: click X Y\n4. Only click the text input box ONCE. After clicking it, type on the next round.\n5. IGNORE windows: Plumber, 127.0.0.1, Command Prompt, LM Studio.\n\nOutput ONE line only. No JSON. No markdown. No explanation.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.1,
+        "max_tokens": 32
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "agent",
+          "direction": "in",
+          "port_type": "image",
+          "label": "screenshot"
+        },
+        "mem_in": {
+          "id": "mem_in",
+          "chip_id": "agent",
+          "direction": "in",
+          "port_type": "text",
+          "label": "memory"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "agent",
+          "direction": "out",
+          "port_type": "text",
+          "label": "action"
+        }
+      },
+      "state": {}
+    },
+    "dev1": {
+      "id": "dev1",
+      "chip_type": "device_action",
+      "label": "Execute",
+      "x": 560,
+      "y": 200,
+      "config": {
+        "actions": "[]"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "dev1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "dev1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    },
+    "cap2": {
+      "id": "cap2",
+      "chip_type": "capture",
+      "label": "Post-Screen",
+      "x": 560,
+      "y": 400,
+      "config": {
+        "region": "",
+        "capture_scale": 1
+      },
+      "ports": {
+        "trigger_in": {
+          "id": "trigger_in",
+          "chip_id": "cap2",
+          "direction": "in",
+          "port_type": "text",
+          "label": "trigger"
+        },
+        "img_out": {
+          "id": "img_out",
+          "chip_id": "cap2",
+          "direction": "out",
+          "port_type": "image",
+          "label": "screenshot"
+        }
+      },
+      "state": {}
+    },
+    "narrator": {
+      "id": "narrator",
+      "chip_type": "model",
+      "label": "Narrator",
+      "x": 780,
+      "y": 400,
+      "config": {
+        "system_prompt": "Rewrite the agent memory. Keep under 50 words.\nLine 1: TASK: (copy original task unchanged)\nLine 2: DONE: (all completed steps so far)\nLine 3: NEXT: (single next action)\nYou see the screen AFTER the action was taken. Describe what changed.\nOnly facts. Do not invent.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.1,
+        "max_tokens": 80
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "narrator",
+          "direction": "in",
+          "port_type": "image",
+          "label": "screenshot after action"
+        },
+        "mem_in": {
+          "id": "mem_in",
+          "chip_id": "narrator",
+          "direction": "in",
+          "port_type": "text",
+          "label": "old memory"
+        },
+        "action_in": {
+          "id": "action_in",
+          "chip_id": "narrator",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action taken"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "narrator",
+          "direction": "out",
+          "port_type": "text",
+          "label": "new memory"
+        }
+      },
+      "state": {}
+    },
+    "mem_write": {
+      "id": "mem_write",
+      "chip_type": "memory",
+      "label": "Save",
+      "x": 1000,
+      "y": 400,
+      "config": {
+        "file": "narrative.txt",
+        "mode": "write"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "mem_write",
+          "direction": "in",
+          "port_type": "text",
+          "label": "memory"
+        }
+      },
+      "state": {}
+    },
+    "log1": {
+      "id": "log1",
+      "chip_type": "logger",
+      "label": "Log",
+      "x": 1000,
+      "y": 200,
+      "config": {},
+      "ports": {
+        "action_in": {
+          "id": "action_in",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action"
+        },
+        "result_in": {
+          "id": "result_in",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    }
+  },
+  "wires": {
+    "w01": {
+      "id": "w01",
+      "source_chip": "mem_read",
+      "source_port": "txt_out",
+      "target_chip": "agent",
+      "target_port": "mem_in",
+      "wire_type": "text"
+    },
+    "w02": {
+      "id": "w02",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "agent",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w03": {
+      "id": "w03",
+      "source_chip": "agent",
+      "source_port": "txt_out",
+      "target_chip": "dev1",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w04": {
+      "id": "w04",
+      "source_chip": "agent",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "action_in",
+      "wire_type": "text"
+    },
+    "w05": {
+      "id": "w05",
+      "source_chip": "dev1",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "result_in",
+      "wire_type": "text"
+    },
+    "w06": {
+      "id": "w06",
+      "source_chip": "dev1",
+      "source_port": "txt_out",
+      "target_chip": "cap2",
+      "target_port": "trigger_in",
+      "wire_type": "text"
+    },
+    "w07": {
+      "id": "w07",
+      "source_chip": "cap2",
+      "source_port": "img_out",
+      "target_chip": "narrator",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w08": {
+      "id": "w08",
+      "source_chip": "mem_read",
+      "source_port": "txt_out",
+      "target_chip": "narrator",
+      "target_port": "mem_in",
+      "wire_type": "text"
+    },
+    "w09": {
+      "id": "w09",
+      "source_chip": "agent",
+      "source_port": "txt_out",
+      "target_chip": "narrator",
+      "target_port": "action_in",
+      "wire_type": "text"
+    },
+    "w10": {
+      "id": "w10",
+      "source_chip": "narrator",
+      "source_port": "txt_out",
+      "target_chip": "mem_write",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    }
+  },
+  "metadata": {
+    "max_rounds": 20,
+    "post_action_delay": 1.5
+  }
+}

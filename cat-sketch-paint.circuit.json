@@ -1,0 +1,221 @@
+{
+  "id": "tpl-cat-sketch",
+  "name": "Cat Sketch (MS Paint)",
+  "chips": {
+    "cap1": {
+      "id": "cap1",
+      "chip_type": "capture",
+      "label": "Canvas Capture",
+      "x": 40,
+      "y": 200,
+      "config": {
+        "region": "",
+        "capture_scale": 1
+      },
+      "ports": {
+        "img_out": {
+          "id": "img_out",
+          "chip_id": "cap1",
+          "direction": "out",
+          "port_type": "image",
+          "label": "canvas"
+        }
+      },
+      "state": {}
+    },
+    "outline": {
+      "id": "outline",
+      "chip_type": "model",
+      "label": "Outline Agent",
+      "x": 320,
+      "y": 80,
+      "config": {
+        "system_prompt": "You are a drawing robot. A grey brush is already selected in MS Paint. You see the canvas.\n\nYour job: draw the OUTLINE of a cat using 3 big drag strokes. Draw the head circle, body oval, and tail curve. Use large sweeping motions that cover different areas of the canvas.\n\nIMPORTANT: Spread your strokes across the canvas. Do NOT draw in one small area.\n\nReply with ONLY a JSON array of drag actions using pixel coordinates from the canvas image. Nothing else.\n[{\"type\":\"drag\",\"x1\":START_X,\"y1\":START_Y,\"x2\":END_X,\"y2\":END_Y}, ...]",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.4,
+        "max_tokens": 256
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "outline",
+          "direction": "in",
+          "port_type": "image",
+          "label": "canvas"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "outline",
+          "direction": "out",
+          "port_type": "text",
+          "label": "strokes"
+        }
+      },
+      "state": {}
+    },
+    "detail": {
+      "id": "detail",
+      "chip_type": "model",
+      "label": "Detail Agent",
+      "x": 320,
+      "y": 340,
+      "config": {
+        "system_prompt": "You are a drawing robot. A grey brush is already selected in MS Paint. You see the canvas.\n\nYour job: add DETAIL strokes to the cat drawing. Draw ears, eyes, whiskers, or paws. Use 3-4 short precise strokes in areas that need detail.\n\nIMPORTANT: Look at what is already drawn. Add NEW details in DIFFERENT areas from existing strokes. Do NOT retrace existing lines.\n\nReply with ONLY a JSON array of drag actions using pixel coordinates from the canvas image. Nothing else.\n[{\"type\":\"drag\",\"x1\":START_X,\"y1\":START_Y,\"x2\":END_X,\"y2\":END_Y}, ...]",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.5,
+        "max_tokens": 256
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "detail",
+          "direction": "in",
+          "port_type": "image",
+          "label": "canvas"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "detail",
+          "direction": "out",
+          "port_type": "text",
+          "label": "strokes"
+        }
+      },
+      "state": {}
+    },
+    "dev_outline": {
+      "id": "dev_outline",
+      "chip_type": "device_action",
+      "label": "Draw Outline",
+      "x": 620,
+      "y": 80,
+      "config": {
+        "actions": "[]"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "dev_outline",
+          "direction": "in",
+          "port_type": "text",
+          "label": "strokes"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "dev_outline",
+          "direction": "out",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    },
+    "dev_detail": {
+      "id": "dev_detail",
+      "chip_type": "device_action",
+      "label": "Draw Detail",
+      "x": 620,
+      "y": 340,
+      "config": {
+        "actions": "[]"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "dev_detail",
+          "direction": "in",
+          "port_type": "text",
+          "label": "strokes"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "dev_detail",
+          "direction": "out",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    },
+    "log1": {
+      "id": "log1",
+      "chip_type": "logger",
+      "label": "Logger",
+      "x": 900,
+      "y": 200,
+      "config": {},
+      "ports": {
+        "txt_a": {
+          "id": "txt_a",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "outline result"
+        },
+        "txt_b": {
+          "id": "txt_b",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "detail result"
+        }
+      },
+      "state": {}
+    }
+  },
+  "wires": {
+    "w1": {
+      "id": "w1",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "outline",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w2": {
+      "id": "w2",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "detail",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w3": {
+      "id": "w3",
+      "source_chip": "outline",
+      "source_port": "txt_out",
+      "target_chip": "dev_outline",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w4": {
+      "id": "w4",
+      "source_chip": "detail",
+      "source_port": "txt_out",
+      "target_chip": "dev_detail",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w5": {
+      "id": "w5",
+      "source_chip": "dev_outline",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "txt_a",
+      "wire_type": "text"
+    },
+    "w6": {
+      "id": "w6",
+      "source_chip": "dev_detail",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "txt_b",
+      "wire_type": "text"
+    }
+  },
+  "metadata": {
+    "max_rounds": 5
+  }
+}

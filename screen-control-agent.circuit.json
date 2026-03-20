@@ -1,0 +1,439 @@
+{
+  "id": "tpl-screen-agent",
+  "name": "Screen Control Agent",
+  "chips": {
+    "mem_read": {
+      "id": "mem_read",
+      "chip_type": "memory",
+      "label": "Memory Read",
+      "x": 40,
+      "y": 180,
+      "config": {
+        "file": "narrative.txt",
+        "mode": "read"
+      },
+      "ports": {
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "mem_read",
+          "direction": "out",
+          "port_type": "text",
+          "label": "memory"
+        }
+      },
+      "state": {}
+    },
+    "cap1": {
+      "id": "cap1",
+      "chip_type": "capture",
+      "label": "Screen",
+      "x": 40,
+      "y": 360,
+      "config": {
+        "region": "",
+        "capture_scale": 1
+      },
+      "ports": {
+        "img_out": {
+          "id": "img_out",
+          "chip_id": "cap1",
+          "direction": "out",
+          "port_type": "image",
+          "label": "screen"
+        }
+      },
+      "state": {}
+    },
+    "planner_a": {
+      "id": "planner_a",
+      "chip_type": "model",
+      "label": "Planner A",
+      "x": 280,
+      "y": 120,
+      "config": {
+        "system_prompt": "You control a computer. You see a screenshot and your memory of past actions.\n\nYour job: do ONE thing to advance the task. Either click somewhere or type text.\n\nTo click, write the pixel coordinates:\nclick X Y\n\nTo type into the focused field:\ntype hello world\n\nIf the task is done or you see nothing to do:\nnoop\n\nLook at the screen carefully. If an app is already open in the taskbar, click it there instead of searching for it. Read your memory to avoid repeating steps.\n\nOutput ONE line. No JSON, no markdown, no explanation.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.3,
+        "max_tokens": 64
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "planner_a",
+          "direction": "in",
+          "port_type": "image",
+          "label": "screen"
+        },
+        "mem_in": {
+          "id": "mem_in",
+          "chip_id": "planner_a",
+          "direction": "in",
+          "port_type": "text",
+          "label": "memory"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "planner_a",
+          "direction": "out",
+          "port_type": "text",
+          "label": "plan"
+        }
+      },
+      "state": {}
+    },
+    "planner_b": {
+      "id": "planner_b",
+      "chip_type": "model",
+      "label": "Planner B",
+      "x": 280,
+      "y": 420,
+      "config": {
+        "system_prompt": "You control a computer. You see a screenshot and your memory of past actions.\n\nYour job: do ONE thing to advance the task. Either click somewhere or type text.\n\nTo click, write the pixel coordinates:\nclick X Y\n\nTo type into the focused field:\ntype hello world\n\nIf the task is done or you see nothing to do:\nnoop\n\nLook at the screen carefully. If an app is already open in the taskbar, click it there instead of searching for it. Read your memory to avoid repeating steps.\n\nOutput ONE line. No JSON, no markdown, no explanation.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.1,
+        "max_tokens": 64
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "planner_b",
+          "direction": "in",
+          "port_type": "image",
+          "label": "screen"
+        },
+        "mem_in": {
+          "id": "mem_in",
+          "chip_id": "planner_b",
+          "direction": "in",
+          "port_type": "text",
+          "label": "memory"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "planner_b",
+          "direction": "out",
+          "port_type": "text",
+          "label": "plan"
+        }
+      },
+      "state": {}
+    },
+    "agg1": {
+      "id": "agg1",
+      "chip_type": "aggregator",
+      "label": "Vote",
+      "x": 520,
+      "y": 260,
+      "config": {
+        "strategy": "consensus"
+      },
+      "ports": {
+        "in_a": {
+          "id": "in_a",
+          "chip_id": "agg1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "planner a"
+        },
+        "in_b": {
+          "id": "in_b",
+          "chip_id": "agg1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "planner b"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "agg1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "both"
+        }
+      },
+      "state": {}
+    },
+    "judge": {
+      "id": "judge",
+      "chip_type": "model",
+      "label": "Judge",
+      "x": 700,
+      "y": 260,
+      "config": {
+        "system_prompt": "Two agents proposed actions. Pick the better one or combine them.\n\nOutput ONE line in one of these formats:\nclick X Y\ntype some text here\nnoop\n\nNothing else. No JSON, no markdown.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.1,
+        "max_tokens": 64
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "judge",
+          "direction": "in",
+          "port_type": "image",
+          "label": "screen"
+        },
+        "proposals_in": {
+          "id": "proposals_in",
+          "chip_id": "judge",
+          "direction": "in",
+          "port_type": "text",
+          "label": "proposals"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "judge",
+          "direction": "out",
+          "port_type": "text",
+          "label": "decision"
+        }
+      },
+      "state": {}
+    },
+    "dev1": {
+      "id": "dev1",
+      "chip_type": "device_action",
+      "label": "Execute",
+      "x": 900,
+      "y": 260,
+      "config": {
+        "actions": "[]"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "dev1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "dev1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    },
+    "narrator": {
+      "id": "narrator",
+      "chip_type": "model",
+      "label": "Narrator",
+      "x": 1100,
+      "y": 260,
+      "config": {
+        "system_prompt": "You maintain a short memory for a computer control agent. You see the current screen.\n\nYou receive labeled inputs: [memory] is what you wrote last round, [action taken] is what was just done.\n\nRewrite the memory completely from scratch every round. Describe:\n1. What is the task (read FRANZ_TASK_START/END on screen if memory is empty)\n2. What has been done so far (summarize, do not list every click)\n3. What is currently visible on screen right now\n4. What should happen next\n\nIMPORTANT: The task instructions may still be visible on screen after round 1. Do NOT re-read them as a new task. Your memory already knows the task.\n\nBe brief. Under 100 words. Only facts you can see or remember. Do not invent.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.2,
+        "max_tokens": 200
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "narrator",
+          "direction": "in",
+          "port_type": "image",
+          "label": "screen"
+        },
+        "mem_in": {
+          "id": "mem_in",
+          "chip_id": "narrator",
+          "direction": "in",
+          "port_type": "text",
+          "label": "memory"
+        },
+        "action_in": {
+          "id": "action_in",
+          "chip_id": "narrator",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action taken"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "narrator",
+          "direction": "out",
+          "port_type": "text",
+          "label": "new memory"
+        }
+      },
+      "state": {}
+    },
+    "mem_write": {
+      "id": "mem_write",
+      "chip_type": "memory",
+      "label": "Memory Write",
+      "x": 1300,
+      "y": 260,
+      "config": {
+        "file": "narrative.txt",
+        "mode": "write"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "mem_write",
+          "direction": "in",
+          "port_type": "text",
+          "label": "narrative"
+        }
+      },
+      "state": {}
+    },
+    "log1": {
+      "id": "log1",
+      "chip_type": "logger",
+      "label": "Logger",
+      "x": 1100,
+      "y": 80,
+      "config": {},
+      "ports": {
+        "action_in": {
+          "id": "action_in",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action"
+        },
+        "result_in": {
+          "id": "result_in",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    }
+  },
+  "wires": {
+    "w01": {
+      "id": "w01",
+      "source_chip": "mem_read",
+      "source_port": "txt_out",
+      "target_chip": "planner_a",
+      "target_port": "mem_in",
+      "wire_type": "text"
+    },
+    "w02": {
+      "id": "w02",
+      "source_chip": "mem_read",
+      "source_port": "txt_out",
+      "target_chip": "planner_b",
+      "target_port": "mem_in",
+      "wire_type": "text"
+    },
+    "w03": {
+      "id": "w03",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "planner_a",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w04": {
+      "id": "w04",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "planner_b",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w05": {
+      "id": "w05",
+      "source_chip": "planner_a",
+      "source_port": "txt_out",
+      "target_chip": "agg1",
+      "target_port": "in_a",
+      "wire_type": "text"
+    },
+    "w06": {
+      "id": "w06",
+      "source_chip": "planner_b",
+      "source_port": "txt_out",
+      "target_chip": "agg1",
+      "target_port": "in_b",
+      "wire_type": "text"
+    },
+    "w07": {
+      "id": "w07",
+      "source_chip": "agg1",
+      "source_port": "txt_out",
+      "target_chip": "judge",
+      "target_port": "proposals_in",
+      "wire_type": "text"
+    },
+    "w08": {
+      "id": "w08",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "judge",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w09": {
+      "id": "w09",
+      "source_chip": "judge",
+      "source_port": "txt_out",
+      "target_chip": "dev1",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w10": {
+      "id": "w10",
+      "source_chip": "judge",
+      "source_port": "txt_out",
+      "target_chip": "narrator",
+      "target_port": "action_in",
+      "wire_type": "text"
+    },
+    "w11": {
+      "id": "w11",
+      "source_chip": "mem_read",
+      "source_port": "txt_out",
+      "target_chip": "narrator",
+      "target_port": "mem_in",
+      "wire_type": "text"
+    },
+    "w12": {
+      "id": "w12",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "narrator",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w13": {
+      "id": "w13",
+      "source_chip": "narrator",
+      "source_port": "txt_out",
+      "target_chip": "mem_write",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w14": {
+      "id": "w14",
+      "source_chip": "judge",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "action_in",
+      "wire_type": "text"
+    },
+    "w15": {
+      "id": "w15",
+      "source_chip": "dev1",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "result_in",
+      "wire_type": "text"
+    }
+  },
+  "metadata": {
+    "max_rounds": 25
+  }
+}

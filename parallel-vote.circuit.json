@@ -1,0 +1,186 @@
+{
+  "id": "tpl-parallel",
+  "name": "Parallel Vote",
+  "chips": {
+    "cap1": {
+      "id": "cap1",
+      "chip_type": "capture",
+      "label": "Capture",
+      "x": 40,
+      "y": 160,
+      "config": {
+        "region": "",
+        "capture_scale": 1
+      },
+      "ports": {
+        "img_out": {
+          "id": "img_out",
+          "chip_id": "cap1",
+          "direction": "out",
+          "port_type": "image",
+          "label": "image"
+        }
+      },
+      "state": {}
+    },
+    "mdl_a": {
+      "id": "mdl_a",
+      "chip_type": "model",
+      "label": "Model A",
+      "x": 320,
+      "y": 60,
+      "config": {
+        "system_prompt": "",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.7,
+        "max_tokens": 4096
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "mdl_a",
+          "direction": "in",
+          "port_type": "image",
+          "label": "image"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "mdl_a",
+          "direction": "out",
+          "port_type": "text",
+          "label": "reply"
+        }
+      },
+      "state": {}
+    },
+    "mdl_b": {
+      "id": "mdl_b",
+      "chip_type": "model",
+      "label": "Model B",
+      "x": 320,
+      "y": 260,
+      "config": {
+        "system_prompt": "",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.7,
+        "max_tokens": 4096
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "mdl_b",
+          "direction": "in",
+          "port_type": "image",
+          "label": "image"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "mdl_b",
+          "direction": "out",
+          "port_type": "text",
+          "label": "reply"
+        }
+      },
+      "state": {}
+    },
+    "agg1": {
+      "id": "agg1",
+      "chip_type": "aggregator",
+      "label": "Aggregator",
+      "x": 600,
+      "y": 160,
+      "config": {
+        "strategy": "consensus"
+      },
+      "ports": {
+        "txt_a": {
+          "id": "txt_a",
+          "chip_id": "agg1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "input A"
+        },
+        "txt_b": {
+          "id": "txt_b",
+          "chip_id": "agg1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "input B"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "agg1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    },
+    "log1": {
+      "id": "log1",
+      "chip_type": "logger",
+      "label": "Logger",
+      "x": 880,
+      "y": 160,
+      "config": {},
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "input"
+        }
+      },
+      "state": {}
+    }
+  },
+  "wires": {
+    "w1": {
+      "id": "w1",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "mdl_a",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w2": {
+      "id": "w2",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "mdl_b",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w3": {
+      "id": "w3",
+      "source_chip": "mdl_a",
+      "source_port": "txt_out",
+      "target_chip": "agg1",
+      "target_port": "txt_a",
+      "wire_type": "text"
+    },
+    "w4": {
+      "id": "w4",
+      "source_chip": "mdl_b",
+      "source_port": "txt_out",
+      "target_chip": "agg1",
+      "target_port": "txt_b",
+      "wire_type": "text"
+    },
+    "w5": {
+      "id": "w5",
+      "source_chip": "agg1",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    }
+  },
+  "metadata": {
+    "max_rounds": 1
+  }
+}

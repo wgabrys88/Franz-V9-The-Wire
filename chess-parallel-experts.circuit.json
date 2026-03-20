@@ -1,0 +1,311 @@
+{
+  "id": "tpl-chess",
+  "name": "Chess Parallel Experts",
+  "chips": {
+    "cap1": {
+      "id": "cap1",
+      "chip_type": "capture",
+      "label": "Board Capture",
+      "x": 40,
+      "y": 200,
+      "config": {
+        "region": "",
+        "capture_scale": 1
+      },
+      "ports": {
+        "img_out": {
+          "id": "img_out",
+          "chip_id": "cap1",
+          "direction": "out",
+          "port_type": "image",
+          "label": "board"
+        }
+      },
+      "state": {}
+    },
+    "expert_a": {
+      "id": "expert_a",
+      "chip_type": "model",
+      "label": "Aggressive Expert",
+      "x": 320,
+      "y": 60,
+      "config": {
+        "system_prompt": "You are a chess engine playing WHITE. You prefer aggressive, tactical moves: captures, checks, attacks, central control.\n\nLook at the board screenshot. Output your best move as a JSON drag action from the piece square to the destination square, using pixel coordinates visible on the board.\n\nReply EXACTLY in this format, nothing else:\n{\"type\":\"drag\",\"x1\":PIECE_X,\"y1\":PIECE_Y,\"x2\":DEST_X,\"y2\":DEST_Y}\n\nUse the center pixel of each square. No explanation. No text. Only the JSON line.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.3,
+        "max_tokens": 128
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "expert_a",
+          "direction": "in",
+          "port_type": "image",
+          "label": "board"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "expert_a",
+          "direction": "out",
+          "port_type": "text",
+          "label": "move"
+        }
+      },
+      "state": {}
+    },
+    "expert_b": {
+      "id": "expert_b",
+      "chip_type": "model",
+      "label": "Positional Expert",
+      "x": 320,
+      "y": 340,
+      "config": {
+        "system_prompt": "You are a chess engine playing WHITE. You prefer safe, positional moves: development, king safety, pawn structure, piece coordination.\n\nLook at the board screenshot. Output your best move as a JSON drag action from the piece square to the destination square, using pixel coordinates visible on the board.\n\nReply EXACTLY in this format, nothing else:\n{\"type\":\"drag\",\"x1\":PIECE_X,\"y1\":PIECE_Y,\"x2\":DEST_X,\"y2\":DEST_Y}\n\nUse the center pixel of each square. No explanation. No text. Only the JSON line.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.2,
+        "max_tokens": 128
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "expert_b",
+          "direction": "in",
+          "port_type": "image",
+          "label": "board"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "expert_b",
+          "direction": "out",
+          "port_type": "text",
+          "label": "move"
+        }
+      },
+      "state": {}
+    },
+    "judge": {
+      "id": "judge",
+      "chip_type": "model",
+      "label": "Judge",
+      "x": 620,
+      "y": 200,
+      "config": {
+        "system_prompt": "You are a chess judge for WHITE. You receive two suggested moves as JSON drag actions. Look at the board and pick the better move.\n\nReply with ONLY the chosen JSON drag action, exactly as given. No explanation. No extra text. One line of JSON only.",
+        "user_message": "",
+        "model": "",
+        "temperature": 0.1,
+        "max_tokens": 128
+      },
+      "ports": {
+        "img_in": {
+          "id": "img_in",
+          "chip_id": "judge",
+          "direction": "in",
+          "port_type": "image",
+          "label": "board"
+        },
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "judge",
+          "direction": "in",
+          "port_type": "text",
+          "label": "suggestions"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "judge",
+          "direction": "out",
+          "port_type": "text",
+          "label": "chosen move"
+        }
+      },
+      "state": {}
+    },
+    "agg1": {
+      "id": "agg1",
+      "chip_type": "aggregator",
+      "label": "Merge Suggestions",
+      "x": 620,
+      "y": 60,
+      "config": {
+        "strategy": "consensus"
+      },
+      "ports": {
+        "txt_a": {
+          "id": "txt_a",
+          "chip_id": "agg1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "aggressive"
+        },
+        "txt_b": {
+          "id": "txt_b",
+          "chip_id": "agg1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "positional"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "agg1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "both"
+        }
+      },
+      "state": {}
+    },
+    "parse1": {
+      "id": "parse1",
+      "chip_type": "parser",
+      "label": "Extract Move JSON",
+      "x": 900,
+      "y": 200,
+      "config": {
+        "template": "{input}",
+        "regex": "\\{[^}]*\"type\"\\s*:\\s*\"drag\"[^}]*\\}"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "parse1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "raw"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "parse1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "json"
+        }
+      },
+      "state": {}
+    },
+    "dev1": {
+      "id": "dev1",
+      "chip_type": "device_action",
+      "label": "Execute Move",
+      "x": 1180,
+      "y": 200,
+      "config": {
+        "actions": "[]"
+      },
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "dev1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "action"
+        },
+        "txt_out": {
+          "id": "txt_out",
+          "chip_id": "dev1",
+          "direction": "out",
+          "port_type": "text",
+          "label": "result"
+        }
+      },
+      "state": {}
+    },
+    "log1": {
+      "id": "log1",
+      "chip_type": "logger",
+      "label": "Logger",
+      "x": 1460,
+      "y": 200,
+      "config": {},
+      "ports": {
+        "txt_in": {
+          "id": "txt_in",
+          "chip_id": "log1",
+          "direction": "in",
+          "port_type": "text",
+          "label": "input"
+        }
+      },
+      "state": {}
+    }
+  },
+  "wires": {
+    "w1": {
+      "id": "w1",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "expert_a",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w2": {
+      "id": "w2",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "expert_b",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w3": {
+      "id": "w3",
+      "source_chip": "cap1",
+      "source_port": "img_out",
+      "target_chip": "judge",
+      "target_port": "img_in",
+      "wire_type": "image"
+    },
+    "w4": {
+      "id": "w4",
+      "source_chip": "expert_a",
+      "source_port": "txt_out",
+      "target_chip": "agg1",
+      "target_port": "txt_a",
+      "wire_type": "text"
+    },
+    "w5": {
+      "id": "w5",
+      "source_chip": "expert_b",
+      "source_port": "txt_out",
+      "target_chip": "agg1",
+      "target_port": "txt_b",
+      "wire_type": "text"
+    },
+    "w6": {
+      "id": "w6",
+      "source_chip": "agg1",
+      "source_port": "txt_out",
+      "target_chip": "judge",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w7": {
+      "id": "w7",
+      "source_chip": "judge",
+      "source_port": "txt_out",
+      "target_chip": "parse1",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w8": {
+      "id": "w8",
+      "source_chip": "parse1",
+      "source_port": "txt_out",
+      "target_chip": "dev1",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    },
+    "w9": {
+      "id": "w9",
+      "source_chip": "dev1",
+      "source_port": "txt_out",
+      "target_chip": "log1",
+      "target_port": "txt_in",
+      "wire_type": "text"
+    }
+  },
+  "metadata": {
+    "max_rounds": 40
+  }
+}
