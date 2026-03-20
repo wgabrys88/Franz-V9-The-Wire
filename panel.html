@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="color-scheme" content="dark only"/>
+<title>Plumber - Visual Circuit Editor</title>
+<link rel="stylesheet" href="/panel.css"/>
+</head>
+<body>
+<div id="main-layout">
+  <div id="canvas-viewport">
+    <div id="chip-layer">
+      <svg id="arrows"></svg>
+    </div>
+  </div>
+  <div id="divider"></div>
+  <div id="trace">
+    <div id="trace-head">
+      <span class="dot" id="cdot"></span>
+      <span>TRACE</span>
+      <span style="flex:1"></span>
+      <span id="entry-count" style="font-size:8px;color:var(--muted)">0 entries</span>
+      <label class="tbtn" id="btn-load" style="margin-left:4px">LOAD<input type="file" webkitdirectory style="display:none" id="file-input"/></label>
+      <select id="run-picker" class="tbtn" style="display:none"></select>
+      <button class="tbtn" id="btn-dump">DUMP</button>
+    </div>
+    <div id="replay-bar">
+      <button class="tbtn" id="btn-prev">&lt;</button>
+      <button class="tbtn" id="btn-play">&gt;</button>
+      <button class="tbtn" id="btn-next">&gt;</button>
+      <input type="range" id="scrubber" min="0" max="0" value="0"/>
+      <button class="tbtn" id="btn-slower">-</button>
+      <span class="speed-label" id="speed-label">1x</span>
+      <button class="tbtn" id="btn-faster">+</button>
+    </div>
+    <div id="trace-body"></div>
+  </div>
+</div>
+<div id="toolbar">
+  <button class="tbtn" id="btn-add-chip">+ CHIP</button>
+  <button class="tbtn run-btn" id="btn-run">RUN</button>
+  <button class="tbtn" id="btn-save-circuit">SAVE</button>
+  <button class="tbtn" id="btn-load-circuit">OPEN</button>
+  <button class="tbtn" id="btn-templates">TEMPLATES</button>
+  <span id="breadcrumb" class="breadcrumb"></span>
+</div>
+<!-- Create chip dialog -->
+<div id="chip-dialog" class="dialog" style="display:none">
+  <div class="dialog-inner">
+    <div class="dialog-title">Create Chip</div>
+    <label>Label<input type="text" id="dlg-chip-label" value=""/></label>
+    <label>Type<select id="dlg-chip-type"></select></label>
+    <div class="dialog-title" style="margin-top:6px">Ports</div>
+    <div id="dlg-ports"></div>
+    <button class="tbtn" id="dlg-add-port">+ Port</button>
+    <div class="dialog-buttons">
+      <button class="tbtn" id="dlg-ok">CREATE</button>
+      <button class="tbtn" id="dlg-cancel">CANCEL</button>
+    </div>
+  </div>
+</div>
+<!-- Edit chip dialog -->
+<div id="edit-chip-dialog" class="dialog" style="display:none">
+  <div class="dialog-inner">
+    <div class="dialog-title">Edit Chip</div>
+    <label>Label<input type="text" id="edit-chip-label" value=""/></label>
+    <label>Type<select id="edit-chip-type"></select></label>
+    <div class="dialog-title" style="margin-top:6px">Ports</div>
+    <div id="edit-ports"></div>
+    <button class="tbtn" id="edit-add-port">+ Port</button>
+    <div class="dialog-buttons">
+      <button class="tbtn" id="edit-ok">SAVE</button>
+      <button class="tbtn" id="edit-cancel">CANCEL</button>
+    </div>
+  </div>
+</div>
+<!-- Circuit browser dialog -->
+<div id="circuit-dialog" class="dialog" style="display:none">
+  <div class="dialog-inner">
+    <div class="dialog-title" id="circuit-dlg-title">Circuits</div>
+    <div id="circuit-list"></div>
+    <div class="dialog-buttons">
+      <button class="tbtn" id="circuit-dlg-close">CLOSE</button>
+    </div>
+  </div>
+</div>
+<!-- Save dialog -->
+<div id="save-dialog" class="dialog" style="display:none">
+  <div class="dialog-inner">
+    <div class="dialog-title">Save Circuit</div>
+    <label>Name<input type="text" id="save-name" value=""/></label>
+    <div class="dialog-buttons">
+      <button class="tbtn" id="save-ok">SAVE</button>
+      <button class="tbtn" id="save-cancel">CANCEL</button>
+    </div>
+  </div>
+</div>
+<div id="img-overlay"><img id="img-overlay-img" alt=""/></div>
+<!-- Validation toast -->
+<div id="toast" class="toast"></div>
+<script src="/panel.js"></script>
+</body>
+</html>
